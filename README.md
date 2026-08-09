@@ -11,6 +11,15 @@
 
 Collects recent commits across all repos and formats them as standup notes. Stdlib only (shells out to git).
 
+## Installation
+
+Clone the private repository, then run the documented commands from its root. Install any dependencies listed under Requirements.
+
+```bash
+git clone https://github.com/SUDARSHANCHAUDHARI/StandupGen.git
+cd StandupGen
+```
+
 ## Usage
 
 ```bash
@@ -24,6 +33,10 @@ python3 standup_gen.py --root PATH
 ## Requirements
 
 - Python 3 (standard library only — no dependencies)
+
+## Tools catalog
+
+Part of the private [SudarshanTechLabs Tools Catalog](https://github.com/SUDARSHANCHAUDHARI/ToolsCatalog), which tracks related utilities and portfolio readiness.
 
 ## About
 
