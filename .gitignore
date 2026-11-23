@@ -7,3 +7,4 @@ venv/
 *.log
 # generated reports / local outputs
 *-report.html
+standup-*.md

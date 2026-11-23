@@ -13,6 +13,7 @@ Usage:
   python3 standup_gen.py --root PATH
 """
 import os
+import re
 import sys
 import argparse
 import subprocess
@@ -25,6 +26,23 @@ PRUNE = {"node_modules", "build", ".gradle", "DerivedData", "graphify-out",
          "Pods", ".venv", "venv", "dist", ".next", "vendor"}
 
 B, DIM, G, CY, W = "\033[1m", "\033[90m", "\033[32m", "\033[36m", "\033[0m"
+
+# Commit subjects, author names and folder names come from other repos: untrusted text.
+_CONTROL = re.compile(r"[\x00-\x1f\x7f-\x9f]")
+_MD_SPECIAL = re.compile(r"([\\`|\[\]])")
+
+
+def tty_safe(s: str) -> str:
+    """Drop C0/C1 control characters (ANSI escapes, CR, BEL) before printing to a terminal."""
+    return _CONTROL.sub("", s)
+
+
+def md_escape(s: str) -> str:
+    """Escape untrusted text for one Markdown line: \\ ` | [ ] backslashed, & < > as entities, newlines to spaces."""
+    s = s.replace("\r\n", " ").replace("\n", " ").replace("\r", " ")
+    s = _CONTROL.sub("", s)
+    s = s.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;")
+    return _MD_SPECIAL.sub(r"\\\1", s)
 
 
 def find_repos(root: Path) -> list:
@@ -39,7 +57,9 @@ def find_repos(root: Path) -> list:
 
 
 def commits_since(repo: Path, since: str, author: str) -> list:
-    args = ["-C", str(repo), "log", f"--since={since}", "--no-merges",
+    # Each scanned repo's .git/config is untrusted: no fsmonitor, no signature check (gpg.program).
+    args = ["-c", "core.fsmonitor=false", "--no-optional-locks", "-C", str(repo),
+            "log", "--no-show-signature", f"--since={since}", "--no-merges",
             "--pretty=format:%h%x09%an%x09%s"]
     if author:
         args += [f"--author={author}"]
@@ -73,14 +93,14 @@ def render_md(data: dict) -> str:
     win = "yesterday" if data["days"] == 1 else f"last {data['days']} days"
     lines = [f"# Standup — {today}", "",
              f"_{data['total']} commits across {len(data['by_repo'])} repos ({win}"
-             + (f", author={data['author']}" if data['author'] else "") + ")_", ""]
+             + (f", author={md_escape(data['author'])}" if data['author'] else "") + ")_", ""]
     if not data["by_repo"]:
         lines.append("_No commits in this window._")
         return "\n".join(lines)
     for repo, cs in sorted(data["by_repo"].items(), key=lambda x: -len(x[1])):
-        lines.append(f"### {repo}")
+        lines.append(f"### {md_escape(repo)}")
         for c in cs:
-            lines.append(f"- {c['subject']}  `{c['hash']}`")
+            lines.append(f"- {md_escape(c['subject'])}  `{md_escape(c['hash'])}`")
         lines.append("")
     return "\n".join(lines)
 
@@ -92,9 +112,9 @@ def render_term(data: dict):
         print(f"  {DIM}No commits in this window.{W}\n")
         return
     for repo, cs in sorted(data["by_repo"].items(), key=lambda x: -len(x[1])):
-        print(f"  {CY}{repo}{W}")
+        print(f"  {CY}{tty_safe(repo)}{W}")
         for c in cs:
-            print(f"    • {c['subject']}  {DIM}{c['hash']}{W}")
+            print(f"    • {tty_safe(c['subject'])}  {DIM}{tty_safe(c['hash'])}{W}")
         print()
 
 
@@ -109,6 +129,8 @@ def main():
     ap.add_argument("--root", default=str(DEFAULT_ROOT))
     ap.add_argument("--md", action="store_true", help="also write standup-<date>.md")
     a = ap.parse_args()
+    if a.days < 1:
+        ap.error("--days must be 1 or more")
 
     data = build(Path(a.root), a.days, a.author)
     render_term(data)
