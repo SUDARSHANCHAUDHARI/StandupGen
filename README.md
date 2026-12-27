@@ -20,7 +20,7 @@ _Screenshot coming soon._
 
 ## Installation
 
-Clone the private repository, then run the documented commands from its root. Install any dependencies listed under Requirements.
+Clone the repository, then run the documented commands from its root. Install any dependencies listed under Requirements.
 
 ```bash
 git clone https://github.com/SUDARSHANCHAUDHARI/StandupGen.git
@@ -30,7 +30,7 @@ cd StandupGen
 ## Usage
 
 ```bash
-python3 standup_gen.py                 # commits from the last 1 day, all authors
+python3 standup_gen.py                 # last 1 day, all authors, repos under the current folder
 python3 standup_gen.py --days 3
 python3 standup_gen.py --author sunny.sudarshan@gmail.com
 python3 standup_gen.py --md            # also write standup-YYYY-MM-DD.md
@@ -43,7 +43,7 @@ python3 standup_gen.py --root PATH
 
 ## Tools catalog
 
-Part of the private [SudarshanTechLabs Tools Catalog](https://github.com/SUDARSHANCHAUDHARI/ToolsCatalog), which tracks related utilities and portfolio readiness.
+Part of the [SudarshanTechLabs Tools Catalog](https://github.com/SUDARSHANCHAUDHARI/ToolsCatalog), which tracks related utilities and portfolio readiness.
 
 ## About
 

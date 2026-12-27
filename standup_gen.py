@@ -21,7 +21,7 @@ from pathlib import Path
 from datetime import datetime, timezone
 
 HERE = Path(__file__).resolve().parent
-DEFAULT_ROOT = Path.home() / "SUDARSHAN_CODE" / "sudarshan_repos"
+DEFAULT_ROOT = Path.cwd()
 PRUNE = {"node_modules", "build", ".gradle", "DerivedData", "graphify-out",
          "Pods", ".venv", "venv", "dist", ".next", "vendor"}
 
@@ -121,7 +121,7 @@ def render_term(data: dict):
 def main():
     if "--about" in sys.argv:
         print("\n  StandupGen v1.0\n  Author:  Sudarshan Chaudhari\n  Company: SudarshanTechLabs\n"
-              "  © 2026 SudarshanTechLabs. All rights reserved.\n  sunny.sudarshan@gmail.com\n")
+              "  © 2026 SudarshanTechLabs. MIT License.\n  sunny.sudarshan@gmail.com\n")
         return
     ap = argparse.ArgumentParser(description="StandupGen — recent commits → standup notes")
     ap.add_argument("--days", type=int, default=1)
